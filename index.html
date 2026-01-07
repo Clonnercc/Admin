@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel Admin | Top Eletrônica</title>
+
+<style>
+body{margin:0;font-family:system-ui;background:#f2f2f2}
+.container{max-width:420px;margin:40px auto;background:#fff;padding:20px;border-radius:12px}
+input,textarea,button{width:100%;padding:12px;margin-top:10px}
+button{background:#000;color:#fff;border:0;border-radius:8px}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="login">
+  <h3>Login Admin</h3>
+  <input type="password" id="senha" placeholder="Senha">
+  <button onclick="entrar()">Entrar</button>
+</div>
+
+<div class="container hidden" id="painel">
+  <h3>Configuração Pix</h3>
+
+  <input id="titulo" placeholder="Título">
+  <input id="subtitulo" placeholder="Subtítulo">
+  <input id="valor" placeholder="Valor">
+  <textarea id="codigo" placeholder="Código Pix"></textarea>
+  <input id="validade" placeholder="Validade">
+
+  <button onclick="salvar()">Salvar alterações</button>
+</div>
+
+<script>
+const API='https://pix-site-api.onrender.com/api/pix';
+const SENHA='001533';
+
+function entrar(){
+  if(senha.value!==SENHA){
+    alert('Senha incorreta');
+    return;
+  }
+  login.classList.add('hidden');
+  painel.classList.remove('hidden');
+  carregar();
+}
+
+async function carregar(){
+  const r=await fetch(API,{cache:'no-store'});
+  const d=await r.json();
+  titulo.value=d.titulo;
+  subtitulo.value=d.subtitulo;
+  valor.value=d.valor;
+  codigo.value=d.codigo;
+  validade.value=d.validade;
+}
+
+async function salvar(){
+  await fetch(API,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      senha:SENHA,
+      dados:{
+        titulo:titulo.value,
+        subtitulo:subtitulo.value,
+        valor:valor.value,
+        codigo:codigo.value,
+        validade:validade.value
+      }
+    })
+  });
+  alert('Atualizado com sucesso');
+}
+</script>
+
+</body>
+</html>
