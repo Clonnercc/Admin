@@ -3,77 +3,114 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel Admin | Top Eletrônica</title>
+<title>Painel Admin | Mr Móveis Usados</title>
 
 <style>
-body{margin:0;font-family:system-ui;background:#f2f2f2}
-.container{max-width:420px;margin:40px auto;background:#fff;padding:20px;border-radius:12px}
-input,textarea,button{width:100%;padding:12px;margin-top:10px}
-button{background:#000;color:#fff;border:0;border-radius:8px}
+body{margin:0;font-family:system-ui;background:#f3f4f6}
 .hidden{display:none}
+.container{max-width:420px;margin:40px auto}
+.card{background:#fff;padding:20px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.1)}
+h2{text-align:center}
+input,textarea,button,label{width:100%;margin-top:10px;font-size:14px}
+input,textarea{padding:10px;border-radius:8px;border:1px solid #ccc}
+button{padding:12px;border-radius:8px;border:0;background:#111;color:#fff;cursor:pointer}
+.switch{display:flex;align-items:center;gap:10px;margin-top:10px}
+.small{font-size:12px;color:#666;text-align:center;margin-top:10px}
 </style>
 </head>
 
 <body>
 
-<div class="container" id="login">
-  <h3>Login Admin</h3>
-  <input type="password" id="senha" placeholder="Senha">
-  <button onclick="entrar()">Entrar</button>
-</div>
+<div class="container">
 
-<div class="container hidden" id="painel">
-  <h3>Configuração Pix</h3>
+  <!-- LOGIN -->
+  <div id="login" class="card">
+    <h2>Login Admin</h2>
+    <input type="password" id="senha" placeholder="Senha do admin">
+    <button onclick="entrar()">Entrar</button>
+  </div>
 
-  <input id="titulo" placeholder="Título">
-  <input id="subtitulo" placeholder="Subtítulo">
-  <input id="valor" placeholder="Valor">
-  <textarea id="codigo" placeholder="Código Pix"></textarea>
-  <input id="validade" placeholder="Validade">
+  <!-- ADMIN -->
+  <div id="admin" class="card hidden">
+    <h2>Configuração do Pagamento</h2>
 
-  <button onclick="salvar()">Salvar alterações</button>
+    <input id="siteNome" placeholder="Nome do site">
+    <input id="valor" placeholder="Valor (ex: R$ 1.250,00)">
+    <textarea id="pixCodigo" placeholder="Código Pix Copia e Cola"></textarea>
+    <textarea id="boletoInfo" placeholder="Mensagem do boleto"></textarea>
+    <input id="validade" placeholder="Texto de validade">
+
+    <div class="switch">
+      <input type="checkbox" id="mostrarPix">
+      <label>Ativar pagamento via Pix</label>
+    </div>
+
+    <div class="switch">
+      <input type="checkbox" id="mostrarBoleto">
+      <label>Ativar pagamento via Boleto</label>
+    </div>
+
+    <button onclick="salvar()">Salvar alterações</button>
+    <div class="small">As alterações aparecem no site do cliente automaticamente</div>
+  </div>
+
 </div>
 
 <script>
-const API='https://pix-site-api.onrender.com/api/pix';
-const SENHA='001533';
+const API = 'https://pix-site-api.onrender.com/api/pagamento';
+const SENHA = '001533';
 
+/* LOGIN */
 function entrar(){
-  if(senha.value!==SENHA){
+  if(senha.value !== SENHA){
     alert('Senha incorreta');
     return;
   }
   login.classList.add('hidden');
-  painel.classList.remove('hidden');
+  admin.classList.remove('hidden');
   carregar();
 }
 
+/* CARREGAR DADOS */
 async function carregar(){
-  const r=await fetch(API,{cache:'no-store'});
-  const d=await r.json();
-  titulo.value=d.titulo;
-  subtitulo.value=d.subtitulo;
-  valor.value=d.valor;
-  codigo.value=d.codigo;
-  validade.value=d.validade;
+  const r = await fetch(API,{cache:'no-store'});
+  const d = await r.json();
+
+  siteNome.value = d.siteNome;
+  valor.value = d.valor;
+  pixCodigo.value = d.pixCodigo;
+  boletoInfo.value = d.boletoInfo;
+  validade.value = d.validade;
+  mostrarPix.checked = d.mostrarPix;
+  mostrarBoleto.checked = d.mostrarBoleto;
 }
 
+/* SALVAR */
 async function salvar(){
-  await fetch(API,{
+  const dados = {
+    siteNome: siteNome.value,
+    valor: valor.value,
+    pixCodigo: pixCodigo.value,
+    boletoInfo: boletoInfo.value,
+    validade: validade.value,
+    mostrarPix: mostrarPix.checked,
+    mostrarBoleto: mostrarBoleto.checked
+  };
+
+  const r = await fetch(API,{
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({
-      senha:SENHA,
-      dados:{
-        titulo:titulo.value,
-        subtitulo:subtitulo.value,
-        valor:valor.value,
-        codigo:codigo.value,
-        validade:validade.value
-      }
+      senha: SENHA,
+      dados
     })
   });
-  alert('Atualizado com sucesso');
+
+  if(r.ok){
+    alert('Atualizado com sucesso');
+  }else{
+    alert('Erro ao salvar');
+  }
 }
 </script>
 
